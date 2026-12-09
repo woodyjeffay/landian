@@ -16,8 +16,10 @@
   #wrap { position: relative; }
   #out { cursor: default; }
   #def {
-    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); z-index: 2;
-    width: max-content; max-width: min(34rem, 88vw); margin-bottom: 0.6rem; padding: 0.9rem 1.2rem;
+    /* placed by place() so it always fits inside the viewport */
+    position: fixed; top: 0; left: 0; z-index: 2; box-sizing: border-box; overflow-y: auto;
+    width: max-content; max-width: min(34rem, calc(100vw - 16px)); padding: 0.9rem 1.2rem;
+    overflow-wrap: anywhere;
     background: #000; border: 1px solid #fff; white-space: pre-line;
     font-size: 1.05rem; line-height: 1.45; text-align: center;
     opacity: 0; pointer-events: none; transition: opacity 0.15s;
@@ -412,12 +414,33 @@ const DEFS = {
     const g = generateWord();
     out.textContent = g.w;
     def.textContent = defLines(g.parts);
+    place();
   }
   document.getElementById('go').addEventListener('click', show);
   addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); show(); } });
   // touch: tap the word to open or close; tap anywhere else to close
+  // put the box above the word; if it doesn't fit there, below; if neither, as much as fits, scrollable.
+  // always clamped horizontally so nothing is cut off.
+  const GAP = 10, EDGE = 8;
+  function place() {
+    def.style.maxHeight = '';
+    const r = out.getBoundingClientRect(), w = def.offsetWidth;
+    let hgt = def.offsetHeight, top;
+    if (r.top - GAP - hgt >= EDGE) top = r.top - GAP - hgt;
+    else if (r.bottom + GAP + hgt <= innerHeight - EDGE) top = r.bottom + GAP;
+    else {
+      hgt = Math.min(hgt, innerHeight - 2 * EDGE);
+      def.style.maxHeight = hgt + 'px';
+      top = Math.max(EDGE, Math.min(r.top - GAP - hgt, innerHeight - EDGE - hgt));
+    }
+    const left = Math.max(EDGE, Math.min(r.left + r.width / 2 - w / 2, innerWidth - EDGE - w));
+    def.style.top = top + 'px'; def.style.left = left + 'px';
+  }
+  addEventListener('resize', place);
+  out.addEventListener('mouseenter', place);
+  if (document.fonts) document.fonts.ready.then(place);
   addEventListener('click', e => {
-    if (e.target === out) def.classList.toggle('on'); else def.classList.remove('on');
+    if (e.target === out) { place(); def.classList.toggle('on'); } else def.classList.remove('on');
   });
   show();
 </script>
