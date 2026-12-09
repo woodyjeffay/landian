@@ -13,6 +13,17 @@
     font-family: "Times New Roman", Times, serif; text-align: center; padding: 0 1rem; box-sizing: border-box;
   }
   #out { font-size: clamp(2rem, 7vw, 4.5rem); font-style: italic; letter-spacing: 0.02em; min-height: 1.3em; max-width: 92vw; word-break: break-word; }
+  #wrap { position: relative; }
+  #out { cursor: default; }
+  #def {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%); z-index: 2;
+    width: max-content; max-width: min(34rem, 88vw); margin-top: 0.6rem; padding: 0.9rem 1.2rem;
+    background: #000; border: 1px solid #fff; white-space: pre-line;
+    font-size: 1.05rem; line-height: 1.45; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  }
+  @media (hover: hover) { #wrap:hover #def { opacity: 1; } }
+  #def.on { opacity: 1; }
   button {
     background: #000; color: #fff; border: 1px solid #fff; padding: 0.55rem 1.8rem;
     font: inherit; font-size: 1.05rem; letter-spacing: 0.3em; cursor: pointer;
@@ -23,7 +34,10 @@
 <body>
 <canvas id="stars"></canvas>
 <main>
-  <div id="out"></div>
+  <div id="wrap">
+    <div id="out"></div>
+    <div id="def"></div>
+  </div>
   <button id="go">GENERATE</button>
 </main>
 <script>
@@ -76,6 +90,212 @@ const SUFFIXES = {
   centric: 1,
 };
 
+// one-line definitions for every term, shown on hover
+const DEFS = {
+  // prefixes
+  schizo: 'split, decoded; flows that escape every fixed structure',
+  techno: 'technology fused with economic and primal forces',
+  hyper: 'beyond, in excess; a loop that feeds itself past every limit',
+  xeno: 'alien, foreign; invasion from beyond the human',
+  cyber: 'steering by feedback; systems wired into digital networks',
+  exo: 'outside, external; beyond the boundary',
+  auto: 'self-acting, self-organizing, self-consuming',
+  necro: 'death, decay, the undead',
+  crypto: 'hidden, encrypted, esoteric',
+  'machinic-': 'non-human, autonomous, assembled from impersonal processes',
+  meta: 'above, after; the system that runs systems',
+  trans: 'across, through; escaping biological or terrestrial limits',
+  ktho: 'subterranean, primal; Lovecraftian earth-horror',
+  chthono: 'of the underworld; chthonic, buried, older than the surface',
+  bio: 'life reduced to biology and meat',
+  neuro: 'the nervous system as wiring and chemical trigger',
+  thanato: 'death; the death drive',
+  neo: 'new, revived',
+  retro: 'backwards; acting on the past from the future',
+  teleo: 'end, goal; purpose that pulls from ahead',
+  tele: 'at a distance, far',
+  kata: 'down, against; collapse, descent',
+  ana: 'up, back, again',
+  nihilo: 'nothing; the void beneath meaning',
+  chrono: 'time',
+  para: 'beside, beyond; parasitic',
+  post: 'after',
+  proto: 'first, original, primitive',
+  ultra: 'beyond, extreme',
+  counter: 'against, in opposition',
+  extro: 'outward; growth beyond entropy',
+  intel: 'intelligence; machine cognition',
+  dark: 'hidden, unlit, anti-humanist',
+  zero: 'nothing; the null point, the cipher',
+  numo: 'number; numogrammatic',
+  lemuro: 'of Lemuria, the lost continent of Ccru myth',
+  noumeno: 'the thing-in-itself beyond experience (Kant)',
+  machino: 'machine; mechanical process',
+  pandemo: 'all the demons; the Ccru demon catalogue',
+  psycho: 'mind, psyche',
+  onto: 'being, existence',
+  apo: 'away from, off; detached',
+  cata: 'down, against; destructive',
+  hydra: 'many-headed; regrowing',
+  paleo: 'ancient, prehistoric',
+  synth: 'synthetic, artificial',
+  virtu: 'virtual; potential not yet actual',
+  cosmo: 'cosmos, universe',
+  tem: 'time-weave; templex',
+
+  // roots
+  capital: 'self-propelling wealth; the runaway machine of the market',
+  capitalism: 'the economic system that escapes human control',
+  hyperstition: 'a fiction that makes itself real',
+  camouflage: 'disguise; the predator hidden in plain sight',
+  positive: 'amplifying feedback; escalation, not balance',
+  gothic: 'dark, ruinous, haunted',
+  blitz: 'a sudden overwhelming attack',
+  virus: 'a self-replicating code that hijacks its host',
+  death: 'the end of life; the zero point',
+  desire: 'productive, impersonal drive (Deleuze)',
+  phylum: 'a lineage of matter and technique (machinic phylum)',
+  cortex: 'the thinking outer layer of the brain',
+  cannibalism: 'consuming one’s own kind',
+  catalysis: 'acceleration of a reaction by an agent unchanged by it',
+  human: 'the species to be outrun',
+  system: 'interacting parts forming a whole',
+  polis: 'the city, the state',
+  digital: 'discrete, encoded in numbers',
+  current: 'a flow, of electricity or of money',
+  flux: 'continuous flow and change',
+  analysis: 'breaking down into parts',
+  collapse: 'sudden structural failure',
+  security: 'protection, control, defence of the inside',
+  economics: 'the science of production and exchange',
+  meltdown: 'runaway collapse as acceleration',
+  crash: 'sudden systemic failure',
+  vortex: 'an inescapable spiral',
+  wetware: 'the brain as biological hardware',
+  meat: 'the body as raw material',
+  libido: 'sexual and productive energy',
+  singularity: 'the point where intelligence runs away beyond prediction',
+  cathedral: 'the distributed consensus of media and academia',
+  teleoplexy: 'self-amplifying, goal-seeking complexity',
+  machine: 'any assemblage that processes flows',
+  matrix: 'womb, grid; the network',
+  outside: 'what lies beyond human thought',
+  horror: 'dread at the incomprehensible',
+  intelligence: 'the capacity to process and adapt',
+  exit: 'leaving instead of protesting',
+  zombie: 'the walking dead',
+  cyberspace: 'the networked virtual space',
+  cybernetics: 'the science of control and feedback',
+  entropy: 'disorder; the drift to heat-death',
+  future: 'what is coming, and pulling us toward it',
+  time: 'duration, sequence, the loop',
+  gnon: 'nature or nature’s god; the indifferent law of reality',
+  numogram: 'the Ccru’s decimal map of time and demons',
+  lemuria: 'a lost continent of occult myth',
+  qabbala: 'Jewish mystical numerology',
+  primate: 'ape; the monkey beneath the human',
+  robot: 'an automated machine worker',
+  android: 'a machine in human form',
+  replicant: 'an engineered human copy',
+  swarm: 'a decentralized collective',
+  jungle: 'dense, untamed growth; the breakbeat underground',
+  circuit: 'a closed loop of flow',
+  feedback: 'output returning as input',
+  attractor: 'a state a system tends toward',
+  parasite: 'an organism living off a host',
+  meme: 'a self-replicating idea',
+  schizophrenia: 'decoding, split mind (Deleuze)',
+  accelerationism: 'speeding up the process rather than resisting it',
+  nihilism: 'the collapse of all values',
+  sovereignty: 'supreme authority',
+  monarchy: 'rule by one',
+  cameralism: 'governing the state as a business',
+  reaction: 'opposition to progress',
+  enlightenment: 'the age of reason, and its dark inversion',
+  whig: 'the progressive view of history',
+  puritan: 'the strict moral reformer',
+  universalism: 'the belief in one truth for all',
+  democracy: 'rule by the people',
+  templexity: 'time folded back on itself',
+  complexity: 'intricate interconnection',
+  void: 'emptiness, the abyss',
+  abyss: 'a bottomless depth',
+  ocean: 'the vast, the formless',
+  war: 'organized violence',
+  insurgency: 'rebellion from below',
+  bitcoin: 'decentralized digital money',
+  blockchain: 'a distributed, unalterable ledger',
+  market: 'the arena of exchange',
+  commodity: 'a thing made to be sold',
+  catastrophe: 'sudden disaster',
+  apocalypse: 'revelation; the end of the world',
+  dissolution: 'breaking apart, dissolving',
+  signal: 'meaningful transmission',
+  noise: 'meaningless interference',
+  modernity: 'the modern era',
+  oedipus: 'the family triangle (Freud)',
+  body: 'the physical organism',
+  flesh: 'soft tissue, carnality',
+  kant: 'the philosopher of the limits of reason',
+  bataille: 'the philosopher of excess and expenditure',
+  cthulhu: 'Lovecraft’s sleeping god of the deep',
+  shoggoth: 'Lovecraft’s shapeless slave-creature',
+  artilect: 'an artificial intellect',
+  city: 'a dense human settlement',
+  shanghai: 'the hyper-city on the Huangpu',
+  thermodynamics: 'the physics of heat and entropy',
+  dynamics: 'forces and motion',
+
+  // suffixes
+  stition: 'a fiction made real (from hyperstition)',
+  genesis: 'the birth or emergence of',
+  geny: 'origin, production of',
+  philia: 'attraction to',
+  phobia: 'fear of',
+  nomics: 'the economics of; force made into system',
+  oid: 'resembling; a clinical, alien likeness',
+  ic: 'of or relating to',
+  '-gothic': 'in a dark, ruinous mode',
+  cracy: 'rule by',
+  '-polis': 'city of',
+  catalytic: 'accelerating a reaction',
+  tropic: 'turning toward',
+  netics: 'the science of steering and feedback',
+  plex: 'folded, woven, complex',
+  plexy: 'a folding, a complexity',
+  punk: 'a raw, street-level subculture of',
+  goth: 'a dark subculture of',
+  nomy: 'the law or system of',
+  nomic: 'governed by law',
+  morphosis: 'transformation into',
+  tronics: 'electronic engineering of',
+  chronic: 'persisting through time',
+  cide: 'the killing of',
+  phage: 'an eater of',
+  genic: 'producing, caused by',
+  ology: 'the study of',
+  graphy: 'the writing or recording of',
+  mancy: 'divination by',
+  cene: 'an epoch of',
+  zoic: 'of animal life, of an era',
+  tropy: 'a turning, a change',
+  stasis: 'a standstill',
+  mania: 'an obsession with',
+  cosm: 'a world',
+  logue: 'a discourse',
+  machy: 'a battle',
+  core: 'the hard centre of',
+  wave: 'a movement, a surge',
+  ware: 'software or hardware of',
+  naut: 'a voyager through',
+  sphere: 'the realm of',
+  scope: 'an instrument for viewing',
+  archy: 'rule, government',
+  lysis: 'breaking down, dissolving',
+  gram: 'a diagram, a written record',
+  centric: 'centred on',
+};
+
   // --- stars: small white dots that jitter in place ---
   const c = document.getElementById('stars'), ctx = c.getContext('2d');
   let stars = [];
@@ -122,24 +342,26 @@ const SUFFIXES = {
     }
     return w;
   }
+  // every builder returns { w: the word, parts: [[kind, term], ...] } so the hover can define each part
   function rootSuffix() {
     const s = pick(SUFFIXES);
     let r = pick(ROOTS);
-    // no teleologology; -tion roots only take vowel suffixes (hyperstitoid, not hyperstitware)
-    // also: no overlap (catalysiscatalytic), -tion/-ity roots only before vowels, and keep it short
+    // no teleologology / catalysiscatalytic; -tion/-ity roots only before vowels; keep it short
     const bad = r => r.endsWith(s) || r.endsWith(s.slice(0, 3)) || r.slice(0, 5) === s.slice(0, 5) ||
       (/(tion(ism)?|ity)$/.test(r) && !vowel(s[0])) || glue(stem(r, s), s).length > 15;
     for (let i = 0; i < 50 && bad(r); i++) r = pick(ROOTS);
-    return glue(stem(r, s), s);
+    return { w: glue(stem(r, s), s), parts: [['r', r], ['s', s]] };
   }
   // a prefix, occasionally two stacked (schizotechno-)
   function prefixes() {
-    let p = pick(PREFIXES);
-    if (Math.random() < 0.12 && !p.endsWith('-')) { const q = pick(PREFIXES); if (q !== p && !q.endsWith('-')) p = glue(p, q); }
-    return p;
+    const p = pick(PREFIXES);
+    if (Math.random() < 0.12 && !p.endsWith('-')) {
+      const q = pick(PREFIXES);
+      if (q !== p && !q.endsWith('-')) return { w: glue(p, q), parts: [['p', p], ['p', q]] };
+    }
+    return { w: p, parts: [['p', p]] };
   }
-  // word shapes, weighted toward the classic Land forms:
-  // technocapital, thanatropic / cybernetics, xenocathedraloid, capitaloid
+  // word shapes, weighted toward the classic Land forms
   const FORMS = {
     prefixRoot:   6,  // technocapital
     prefixSuffix: 6,  // thanatropic
@@ -149,33 +371,54 @@ const SUFFIXES = {
   // prefix + root + suffix only "works" with one prefix, a short plain root and a suffix that
   // attaches cleanly; otherwise it collapses into an unreadable pile-up
   const CLEAN_SUFFIXES = ['oid', 'punk', 'goth', 'core', 'tropic', 'plex', 'naut'];
+  // a prefix keeps its vowel before a root unless the root starts with the same one (onto + exit -> ontoexit)
   const joinPR = (p, r) => p.at(-1) === r[0] && vowel(r[0]) ? p.slice(0, -1) + r : p + r;
-  function full() {
-    for (let i = 0; i < 30; i++) {
-      const p = pick(PREFIXES), r = pick(ROOTS), s = CLEAN_SUFFIXES[Math.floor(Math.random() * CLEAN_SUFFIXES.length)];
-      if (r.length > 6 || /(ism|ity|tion|y|ics)$/.test(r) || r.startsWith(p.slice(-4))) continue;
-      const w = joinPR(p, glue(stem(r, s), s));
-      if (w.length <= 15) return w;
-    }
-    return build.prefixRoot();
-  }
   const build = {
-    // a prefix keeps its vowel before a root unless the root starts with the same one (onto + exit -> ontoexit)
-    prefixRoot:   () => { const p = pick(PREFIXES); let r; do r = pick(ROOTS); while (r.startsWith(p.slice(-4)) || p.startsWith(r.slice(0, 4))); return joinPR(p, r); },
-    prefixSuffix: () => glue(prefixes(), pick(SUFFIXES)),   // only place prefixes stack: schizotechnotropic
-    full:         () => full(),
-    rootSuffix:   () => rootSuffix(),
+    prefixRoot() {
+      const p = pick(PREFIXES); let r;
+      do r = pick(ROOTS); while (r.startsWith(p.slice(-4)) || p.startsWith(r.slice(0, 4)));
+      return { w: joinPR(p, r), parts: [['p', p], ['r', r]] };
+    },
+    prefixSuffix() {   // only place prefixes stack: schizotechnotropic
+      const ps = prefixes(), s = pick(SUFFIXES);
+      return { w: glue(ps.w, s), parts: [...ps.parts, ['s', s]] };
+    },
+    rootSuffix,
+    full() {
+      for (let i = 0; i < 30; i++) {
+        const p = pick(PREFIXES), r = pick(ROOTS), s = CLEAN_SUFFIXES[Math.floor(Math.random() * CLEAN_SUFFIXES.length)];
+        if (r.length > 6 || /(ism|ity|tion|y|ics)$/.test(r) || r.startsWith(p.slice(-4))) continue;
+        const w = joinPR(p, glue(stem(r, s), s));
+        if (w.length <= 15) return { w, parts: [['p', p], ['r', r], ['s', s]] };
+      }
+      return build.prefixRoot();
+    },
   };
-  function generate() {
-    let w;
-    do { w = build[pick(FORMS)](); } while (w.length > 24); // keep it to one readable word
-    return w;
+  function generateWord() {
+    let g;
+    do { g = build[pick(FORMS)](); } while (g.w.length > 24); // keep it to one readable word
+    return g;
+  }
+  const generate = () => generateWord().w;
+
+  // --- hover definitions ---
+  const label = ([, t]) => t.replace(/-$/, '');
+  function defLines(parts) {
+    return parts.map(([kind, t]) => `${label([kind, t])} — ${(kind === 's' && DEFS['-' + t]) || DEFS[t] || ''}`).join('\n+\n');
   }
 
-  const out = document.getElementById('out');
-  function show() { out.textContent = generate(); }
+  const out = document.getElementById('out'), def = document.getElementById('def');
+  function show() {
+    const g = generateWord();
+    out.textContent = g.w;
+    def.textContent = defLines(g.parts);
+  }
   document.getElementById('go').addEventListener('click', show);
   addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); show(); } });
+  // touch: tap the word to open or close; tap anywhere else to close
+  addEventListener('click', e => {
+    if (e.target === out) def.classList.toggle('on'); else def.classList.remove('on');
+  });
   show();
 </script>
 </body>
