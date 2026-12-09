@@ -124,15 +124,29 @@ const SUFFIXES = {
   // word shapes, weighted toward the classic Land forms:
   // technocapital, thanatropic / cybernetics, xenocathedraloid, capitaloid
   const FORMS = {
-    prefixRoot:   5,  // technocapital
-    prefixSuffix: 5,  // thanatropic
-    full:         3,  // xenocathedraloid
-    rootSuffix:   2,  // capitaloid
+    prefixRoot:   6,  // technocapital
+    prefixSuffix: 6,  // thanatropic
+    rootSuffix:   3,  // capitaloid
+    full:         1,  // xenoviroid: rare, and only when it stays short and clean
   };
+  // prefix + root + suffix only "works" with one prefix, a short plain root and a suffix that
+  // attaches cleanly; otherwise it collapses into an unreadable pile-up
+  const CLEAN_SUFFIXES = ['oid', 'punk', 'goth', 'core', 'tropic', 'plex', 'naut'];
+  const joinPR = (p, r) => p.at(-1) === r[0] && vowel(r[0]) ? p.slice(0, -1) + r : p + r;
+  function full() {
+    for (let i = 0; i < 30; i++) {
+      const p = pick(PREFIXES), r = pick(ROOTS), s = CLEAN_SUFFIXES[Math.floor(Math.random() * CLEAN_SUFFIXES.length)];
+      if (r.length > 6 || /(ism|ity|tion|y|ics)$/.test(r) || r.startsWith(p.slice(-4))) continue;
+      const w = joinPR(p, glue(stem(r, s), s));
+      if (w.length <= 15) return w;
+    }
+    return build.prefixRoot();
+  }
   const build = {
-    prefixRoot:   () => { const p = prefixes(); let r; do r = pick(ROOTS); while (r.startsWith(p.slice(-4)) || p.startsWith(r.slice(0, 4))); return glue(p, r); },
-    prefixSuffix: () => glue(prefixes(), pick(SUFFIXES)),
-    full:         () => glue(prefixes(), rootSuffix()),
+    // a prefix keeps its vowel before a root unless the root starts with the same one (onto + exit -> ontoexit)
+    prefixRoot:   () => { const p = pick(PREFIXES); let r; do r = pick(ROOTS); while (r.startsWith(p.slice(-4)) || p.startsWith(r.slice(0, 4))); return joinPR(p, r); },
+    prefixSuffix: () => glue(prefixes(), pick(SUFFIXES)),   // only place prefixes stack: schizotechnotropic
+    full:         () => full(),
     rootSuffix:   () => rootSuffix(),
   };
   function generate() {
