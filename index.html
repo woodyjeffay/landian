@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>landian</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; }
+  canvas { position: fixed; inset: 0; }
+  main {
+    position: relative; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+    font-family: "Courier New", Courier, monospace; text-align: center; padding: 0 1rem; box-sizing: border-box;
+  }
+  #out { font-size: clamp(1.2rem, 4vw, 2.6rem); letter-spacing: 0.06em; min-height: 1.4em; max-width: 90vw; word-break: break-word; }
+  button {
+    background: #000; color: #fff; border: 1px solid #fff; padding: 0.6rem 1.6rem;
+    font: inherit; font-size: 1rem; letter-spacing: 0.2em; cursor: pointer;
+  }
+  button:hover { background: #fff; color: #000; }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<main>
+  <div id="out"></div>
+  <button id="go">GENERATE</button>
+</main>
+<script>
+// Vocabulary drawn from Nick Land's writing (Ccru texts, Fanged Noumena, Xenosystems /
+// "The Dark Enlightenment", Teleoplexy, Crypto-Current) plus the seed terms in the brief.
+
+const PREFIXES = [
+  'schizo', 'hyper', 'xeno', 'techno', 'cyber', 'neo', 'retro', 'tele', 'teleo', 'auto',
+  'crypto', 'meta', 'para', 'post', 'proto', 'ultra', 'super', 'sub', 'trans', 'counter',
+  'anti', 'extro', 'ana', 'kata', 'cata', 'thanato', 'necro', 'bio', 'dark', 'zero',
+  'intel', 'pseudo', 'quasi', 'mega', 'macro', 'micro', 'nano', 'hydra', 'chrono', 'tem',
+  'geo', 'paleo', 'exo', 'onto', 'noumeno', 'numo', 'lemuro', 'ccru', 'abyss',
+  'psycho', 'pandemo', 'cosmo', 'virtu', 'machino', 'neuro', 'synth', 'omni', 'nihilo', 'apo',
+];
+
+const ROOTS = [
+  'capitalism', 'capital', 'human', 'robot', 'intelligence', 'singularity', 'cathedral',
+  'exit', 'voice', 'meltdown', 'entropy', 'extropy', 'teleology', 'teleoplexy', 'hyperstition',
+  'acceleration', 'accelerationism', 'zombie', 'parasite', 'virus', 'meme', 'primate', 'monkey',
+  'machine', 'desire', 'circuit', 'feedback', 'attractor', 'future', 'time', 'outside', 'horror',
+  'cthulhu', 'shoggoth', 'sovereignty', 'state', 'monarchy', 'cameralism', 'reaction',
+  'enlightenment', 'whig', 'puritan', 'universalism', 'democracy', 'cannibalism', 'schizophrenia',
+  'cyberspace', 'cybernetics', 'virtual', 'complexity', 'templexity', 'equilibrium', 'paradox',
+  'loop', 'qabbala', 'numogram', 'lemuria', 'nihilism', 'death', 'orthogonality', 'optimization',
+  'speculation', 'money', 'bitcoin', 'blockchain', 'modernity', 'void', 'gnon', 'terran',
+  'artilect', 'android', 'replicant', 'matrix', 'bataille', 'kant', 'oedipus', 'body', 'flesh',
+  'jungle', 'city', 'hong kong', 'shanghai', 'ocean', 'insurgency', 'swarm', 'war', 'gothic',
+  'thermodynamics', 'communication', 'market', 'commodity', 'labour', 'nature', 'catastrophe',
+  'apocalypse', 'abstraction', 'dissolution', 'production', 'process', 'signal', 'noise',
+];
+
+const SUFFIXES = [
+  'oid', 'punk', 'goth', 'nomy', 'tropic', 'morphosis', 'plex', 'plexy', 'genesis', 'genic',
+  'ic', 'ism', 'ist', 'ology', 'graphy', 'scope', 'cracy', 'sphere', 'tron', 'tek', 'cide',
+  'phage', 'phagy', 'mancy', 'philia', 'phobia', 'stition', 'pocalypse', 'cene', 'zoic',
+  'stasis', 'mania', 'logue', 'tropy', 'dynamics', 'cosm', 'nautics', 'machy', 'core', 'wave',
+  'virus', 'ware', 'naut', 'ization', 'chronic', 'centric', 'archy', 'thesis', 'lysis', 'gram',
+];
+
+  // --- stars: tiny white dots that jitter in place ---
+  const c = document.getElementById('stars'), ctx = c.getContext('2d');
+  let stars = [];
+  function resize() {
+    c.width = innerWidth; c.height = innerHeight;
+    const n = Math.floor(innerWidth * innerHeight / 2500);
+    stars = Array.from({ length: n }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: Math.random() < 0.9 ? 0.6 : 1.1, a: 0.4 + Math.random() * 0.6
+    }));
+  }
+  function draw() {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
+    for (const s of stars) {
+      ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+      ctx.fillRect(s.x + (Math.random() - 0.5) * 1.4, s.y + (Math.random() - 0.5) * 1.4, s.r, s.r);
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize', resize); resize(); draw();
+
+  // --- generator ---
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const vowel = ch => 'aeiou'.includes(ch);
+
+  // glue two pieces, eliding a doubled vowel at the seam (xeno + oid -> xenoid)
+  function glue(a, b) {
+    if (vowel(a.at(-1)) && vowel(b[0])) a = a.slice(0, -1);
+    return a + b;
+  }
+  // strip common noun endings so a root can take a suffix (capitalism + oid -> capitaloid)
+  // a trailing -y/-e only drops before a vowel-initial suffix (entropy + oid -> entropoid, but entropyplex)
+  function stem(w, suf) {
+    w = w.replace(/\s+/g, '');
+    const v = vowel(suf[0]);
+    const rules = [['ism', ''], ['ity', ''], ['tion', 't'], ['ics', 'ic']];
+    if (v) rules.push(['y', ''], ['e', '']);
+    for (const [end, rep] of rules) {
+      if (w.endsWith(end) && w.length - end.length >= 3) return w.slice(0, -end.length) + rep;
+    }
+    return w;
+  }
+  function rootSuffix() {
+    const s = pick(SUFFIXES);
+    let r = pick(ROOTS);
+    while (r.endsWith(s) || r.endsWith(s.slice(0, 3))) r = pick(ROOTS); // no teleologology
+    return glue(stem(r, s), s);
+  }
+  // a prefix, sometimes two stacked (schizo-techno-)
+  function prefixes() {
+    let p = pick(PREFIXES);
+    if (Math.random() < 0.2) { let q = pick(PREFIXES); if (q !== p) p = glue(p, q); }
+    return p;
+  }
+  const forms = {
+    prefixed:  () => glue(prefixes(), pick(ROOTS).replace(/\s+/g, '')),          // hypercapitalism
+    suffixed:  () => rootSuffix(),                                                // cathedraloid
+    full:      () => glue(prefixes(), rootSuffix()),                              // xenocathedraloid
+    pure:      () => glue(prefixes(), pick(SUFFIXES)),                            // thanatropic
+  };
+  const word = () => forms[pick(['prefixed', 'prefixed', 'suffixed', 'full', 'full', 'pure'])]();
+
+  function generate() {
+    const r = Math.random();
+    if (r < 0.45) return word();
+    if (r < 0.8) return `${word()} ${word()}`;
+    if (r < 0.92) return `${word()}-${word()}`;
+    return `${word()} ${pick(['of', 'as', 'against', 'beyond', 'into'])} ${word()}`;
+  }
+  const out = document.getElementById('out');
+  function show() { out.textContent = generate(); }
+  document.getElementById('go').addEventListener('click', show);
+  addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); show(); } });
+  show();
+</script>
+</body>
+</html>
