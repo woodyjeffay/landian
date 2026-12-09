@@ -28,38 +28,52 @@
 </main>
 <script>
 // Vocabulary drawn from Nick Land's writing (Ccru texts, Fanged Noumena, Xenosystems /
-// "The Dark Enlightenment", Teleoplexy, Crypto-Current).
-// Each entry is term: weight. Higher weight = picked more often. Classic Land terms weigh most.
+// "The Dark Enlightenment", Teleoplexy, Crypto-Current) and the "Land" notes page.
+// Each entry is term: weight. Higher weight = picked more often. Classic Land terms and
+// everything from the notes page weigh most (8-10).
 
 const PREFIXES = {
-  schizo: 10, techno: 10, hyper: 9, xeno: 9, cyber: 9, thanato: 7, neo: 5, retro: 5,
-  teleo: 5, tele: 3, crypto: 5, kata: 4, ana: 3, auto: 4, necro: 4, nihilo: 3, chrono: 3,
-  meta: 2, para: 3, post: 2, proto: 2, ultra: 2, counter: 2, extro: 3, intel: 2, dark: 3,
-  zero: 3, numo: 3, lemuro: 2, noumeno: 2, machino: 3, pandemo: 3, psycho: 3, neuro: 2,
-  exo: 2, onto: 2, apo: 2, cata: 2, hydra: 1, paleo: 1, synth: 1, virtu: 1, cosmo: 1, tem: 2,
+  // from the notes page
+  schizo: 10, techno: 10, hyper: 10, xeno: 10, cyber: 10, exo: 8, auto: 8, necro: 9,
+  crypto: 9, 'machinic-': 8, meta: 8, trans: 8, ktho: 8, chthono: 8, bio: 8, neuro: 8,
+  // other Land / Ccru coinages
+  thanato: 7, neo: 5, retro: 5, teleo: 5, tele: 3, kata: 4, ana: 3, nihilo: 3, chrono: 3,
+  para: 3, post: 2, proto: 2, ultra: 2, counter: 2, extro: 3, intel: 2, dark: 3,
+  zero: 3, numo: 3, lemuro: 2, noumeno: 2, machino: 3, pandemo: 3, psycho: 3,
+  onto: 2, apo: 2, cata: 2, hydra: 1, paleo: 1, synth: 1, virtu: 1, cosmo: 1, tem: 2,
 };
 
 const ROOTS = {
-  capital: 10, capitalism: 8, meltdown: 6, singularity: 5, hyperstition: 5, cathedral: 5,
-  teleoplexy: 4, machine: 5, virus: 4, matrix: 4, outside: 4, horror: 3, intelligence: 4,
-  exit: 4, zombie: 3, cyberspace: 3, cybernetics: 3, entropy: 3, desire: 3, future: 3,
-  time: 3, death: 3, gnon: 3, numogram: 3, lemuria: 2, qabbala: 2, primate: 2, human: 3,
-  robot: 2, android: 2, replicant: 2, swarm: 3, jungle: 3, circuit: 2, feedback: 2,
-  attractor: 2, parasite: 2, meme: 2, schizophrenia: 2, accelerationism: 3, nihilism: 2,
-  sovereignty: 2, monarchy: 1, cameralism: 2, reaction: 2, enlightenment: 2, whig: 1,
-  puritan: 1, universalism: 1, democracy: 2, cannibalism: 1, templexity: 2, complexity: 1,
-  void: 2, abyss: 2, ocean: 1, war: 2, insurgency: 2, bitcoin: 2, blockchain: 1, market: 2,
-  commodity: 1, catastrophe: 1, apocalypse: 2, dissolution: 1, signal: 1, noise: 1,
-  modernity: 1, oedipus: 2, body: 1, flesh: 1, kant: 1, bataille: 1, cthulhu: 2, shoggoth: 1,
-  artilect: 1, gothic: 2, city: 1, shanghai: 1, thermodynamics: 1, dynamics: 1,
+  // from the notes page
+  capital: 10, capitalism: 10, hyperstition: 9, camouflage: 8, positive: 8, gothic: 8,
+  blitz: 8, virus: 9, death: 9, desire: 9, phylum: 8, cortex: 8, cannibalism: 8,
+  catalysis: 8, human: 8, system: 8, polis: 8, digital: 8, current: 8, flux: 8,
+  analysis: 8, collapse: 8, security: 8, economics: 8, meltdown: 9, crash: 8, vortex: 8,
+  wetware: 8, meat: 8, libido: 8,
+  // other Land / Ccru vocabulary
+  singularity: 5, cathedral: 5, teleoplexy: 4, machine: 5, matrix: 4, outside: 4, horror: 3,
+  intelligence: 4, exit: 4, zombie: 3, cyberspace: 3, cybernetics: 3, entropy: 3, future: 3,
+  time: 3, gnon: 3, numogram: 3, lemuria: 2, qabbala: 2, primate: 2, robot: 2, android: 2,
+  replicant: 2, swarm: 3, jungle: 3, circuit: 2, feedback: 2, attractor: 2, parasite: 2,
+  meme: 2, schizophrenia: 2, accelerationism: 3, nihilism: 2, sovereignty: 2, monarchy: 1,
+  cameralism: 2, reaction: 2, enlightenment: 2, whig: 1, puritan: 1, universalism: 1,
+  democracy: 2, templexity: 2, complexity: 1, void: 2, abyss: 2, ocean: 1, war: 2,
+  insurgency: 2, bitcoin: 2, blockchain: 1, market: 2, commodity: 1, catastrophe: 1,
+  apocalypse: 2, dissolution: 1, signal: 1, noise: 1, modernity: 1, oedipus: 2, body: 1,
+  flesh: 1, kant: 1, bataille: 1, cthulhu: 2, shoggoth: 1, artilect: 1, city: 1,
+  shanghai: 1, thermodynamics: 1, dynamics: 1,
 };
 
 const SUFFIXES = {
-  tropic: 10, netics: 9, plex: 7, plexy: 6, genesis: 6, punk: 6, goth: 6, oid: 6,
-  nomy: 5, nomic: 4, stition: 5, morphosis: 4, tronics: 3, chronic: 4, cide: 3, phage: 3,
-  genic: 3, ology: 3, graphy: 2, mancy: 3, cracy: 2, cene: 2, zoic: 2, tropy: 3, stasis: 2,
-  philia: 2, mania: 2, cosm: 2, logue: 1, machy: 1, core: 2, wave: 1, ware: 2, naut: 2,
-  sphere: 1, scope: 1, archy: 2, lysis: 2, gram: 2, centric: 1,
+  // from the notes page
+  stition: 10, genesis: 10, geny: 8, philia: 9, phobia: 9, nomics: 9, vortex: 8, flux: 9,
+  crash: 8, meltdown: 8, oid: 10, ic: 8, gothic: 8, cracy: 8, polis: 8, catalytic: 8,
+  // other Land coinages
+  tropic: 10, netics: 9, plex: 7, plexy: 6, punk: 6, goth: 6, nomy: 5, nomic: 4,
+  morphosis: 4, tronics: 3, chronic: 4, cide: 3, phage: 3, genic: 3, ology: 3, graphy: 2,
+  mancy: 3, cene: 2, zoic: 2, tropy: 3, stasis: 2, mania: 2, cosm: 2, logue: 1, machy: 1,
+  core: 2, wave: 1, ware: 2, naut: 2, sphere: 1, scope: 1, archy: 2, lysis: 2, gram: 2,
+  centric: 1,
 };
 
   // --- stars: small white dots that jitter in place ---
@@ -112,13 +126,16 @@ const SUFFIXES = {
     const s = pick(SUFFIXES);
     let r = pick(ROOTS);
     // no teleologology; -tion roots only take vowel suffixes (hyperstitoid, not hyperstitware)
-    while (r.endsWith(s) || r.endsWith(s.slice(0, 3)) || (/tion(ism)?$/.test(r) && !vowel(s[0]))) r = pick(ROOTS);
+    // also: no overlap (catalysiscatalytic), -tion/-ity roots only before vowels, and keep it short
+    const bad = r => r.endsWith(s) || r.endsWith(s.slice(0, 3)) || r.slice(0, 5) === s.slice(0, 5) ||
+      (/(tion(ism)?|ity)$/.test(r) && !vowel(s[0])) || glue(stem(r, s), s).length > 15;
+    for (let i = 0; i < 50 && bad(r); i++) r = pick(ROOTS);
     return glue(stem(r, s), s);
   }
   // a prefix, occasionally two stacked (schizotechno-)
   function prefixes() {
     let p = pick(PREFIXES);
-    if (Math.random() < 0.12) { const q = pick(PREFIXES); if (q !== p) p = glue(p, q); }
+    if (Math.random() < 0.12 && !p.endsWith('-')) { const q = pick(PREFIXES); if (q !== p && !q.endsWith('-')) p = glue(p, q); }
     return p;
   }
   // word shapes, weighted toward the classic Land forms:
